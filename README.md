@@ -1,2 +1,0 @@
-# Termin
-Termin Finder
