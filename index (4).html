@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Terminfindung</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--fg:#1f2328;--mute:#6b7280;--line:#e3e1da;--acc:#2f6f5e;--accfg:#fff;--on:#2f6f5e;--all:#f0b429;--allfg:#1f2328;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181a;--card:#202326;--fg:#eceae4;--mute:#9aa0a6;--line:#33373b;--acc:#5fb59d;--accfg:#10201b;--on:#5fb59d;--all:#e0a82e;--allfg:#1a1a1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16181a;--card:#202326;--fg:#eceae4;--mute:#9aa0a6;--line:#33373b;--acc:#5fb59d;--accfg:#10201b;--on:#5fb59d;--all:#e0a82e;--allfg:#1a1a1a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+main{max-width:720px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:6px;font-size:.9rem}
+input[type=text]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.btn{font:inherit;font-weight:600;padding:11px 18px;border-radius:10px;border:0;background:var(--acc);color:var(--accfg);cursor:pointer;margin-top:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.lnk{font:inherit;background:none;border:0;color:var(--acc);cursor:pointer;padding:0;text-decoration:underline}
+.msg{margin-left:10px;font-size:.9rem;color:var(--mute)}
+.mute{color:var(--mute);font-size:.9rem}
+.hide{display:none}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.chip{flex:0 0 auto;min-width:68px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:.85rem;text-align:center;cursor:pointer}
+.chip b{display:block;font-size:.95rem}
+.chip.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.chip i{display:block;font-style:normal;font-size:.75rem;color:var(--mute);min-height:1.1em}
+.chip.has i{color:var(--acc);font-weight:700}
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.hours button{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer}
+.hours button.on{background:var(--on);color:var(--accfg);border-color:var(--on);font-weight:700}
+.wk{display:flex;gap:8px;margin:12px 0}
+.wk #wp,.wk #wn{flex:0 0 52px;font-size:1.3rem;padding:0}
+.wk .mid{line-height:1.25;font-weight:700}
+.wk .mid span{display:block;font-weight:400;font-size:.78rem;color:var(--mute)}
+.wk button:disabled{opacity:.35;cursor:default}
+.grid button:disabled{opacity:.3;cursor:default}
+.wk button{flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:.88rem;cursor:pointer}
+.wk button.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;font-weight:700}
+.grid{display:grid;grid-template-columns:30px repeat(7,1fr);gap:4px}
+.grid button{font:inherit;color:var(--fg);cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:0}
+.grid .c{height:30px}
+.grid .c.on{background:var(--on);border-color:var(--on)}
+.grid .dh{padding:4px 0;font-size:.72rem;color:var(--mute);line-height:1.2;background:var(--card)}
+.grid .dh b{display:block;font-size:.78rem;color:var(--fg)}
+.grid .dh.full{background:var(--on);border-color:var(--on);color:var(--accfg)}
+.grid .dh.full b{color:var(--accfg)}
+.grid .hl{border:0;background:none;font-size:.78rem;color:var(--mute);text-align:right;padding-right:4px}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:separate;border-spacing:3px}
+th{font-weight:500;font-size:.72rem;color:var(--mute);text-align:center;padding:1px;min-width:28px}
+th.d{text-align:left;white-space:nowrap;color:var(--fg);font-size:.82rem;padding-right:8px;position:sticky;left:0;background:var(--card)}
+td div{height:28px;min-width:28px;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-size:.78rem;font-weight:600;display:flex;align-items:center;justify-content:center}
+td div.all{background:var(--all);color:var(--allfg);border-color:var(--all)}
+ul{list-style:none;padding:0;margin:0}
+li{padding:10px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+.tag{display:inline-block;background:var(--all);color:var(--allfg);border-radius:20px;padding:1px 9px;font-size:.78rem;font-weight:700;margin-left:6px}
+.tag.n{background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Terminfindung</h1>
+
+  <section class="card" id="gate">
+    <h2>Wer bist du?</h2>
+    <label for="name">Dein Name</label>
+    <input type="text" id="name" maxlength="30" placeholder="z. B. Anna" autocomplete="off">
+    <button class="btn" id="go" disabled>Weiter</button>
+    <div class="mute" id="err" style="margin-top:10px"></div>
+  </section>
+
+  <div id="app" class="hide">
+    <p class="sub">Hallo <b id="hi"></b>! <button class="lnk" id="chg">Name ändern</button></p>
+
+    <section class="card">
+      <h2>Wann hast du Zeit?</h2>
+      <div class="mute">Tippe die Felder an, in denen du Zeit hast (grün = du kannst). Die Zahl links ist der Beginn der Stunde, 8 bedeutet 8–9 Uhr. Tipp auf einen Tag oben wählt ihn ganz aus, Tipp auf eine Uhrzeit wählt sie für die ganze Woche aus.</div>
+      <div class="wk"><button type="button" id="wp" aria-label="Vorherige Woche">‹</button><button type="button" id="wl" class="mid"></button><button type="button" id="wn" aria-label="Nächste Woche">›</button></div>
+      <div class="grid" id="grid"></div>
+      <div class="mute" id="cnt" style="margin-top:10px"></div>
+      <div class="msg" id="msg" style="margin:14px 0 0">Deine Auswahl wird automatisch gespeichert.</div>
+    </section>
+
+    <div id="admin" class="hide">
+      <section class="card">
+        <h2>Wann können alle?</h2>
+        <div id="best" class="mute">Lade …</div>
+      </section>
+      <section class="card">
+        <h2>Übersicht</h2>
+        <div class="mute" id="who"></div>
+        <div class="scroll"><table id="heat"></table></div>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+const H0=8,H1=22;
+const HOURS=[];for(let h=H0;h<H1;h++)HOURS.push(h);
+const DAYS=[];
+(function(){const t=new Date();t.setHours(12,0,0,0);
+  const s=new Date(t);s.setDate(t.getDate()-((t.getDay()+6)%7));
+  const e=new Date(t);e.setMonth(e.getMonth()+3);
+  const weeks=Math.ceil((Math.round((e-s)/864e5)+1)/7);
+  for(let i=0;i<weeks*7;i++){const d=new Date(s);d.setDate(s.getDate()+i);DAYS.push(d)}})();
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const lbl=d=>d.toLocaleDateString("de-AT",{weekday:"short"});
+const lblD=d=>d.getDate()+"."+(d.getMonth()+1)+".";
+const lblLong=d=>d.toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=n=>n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")||"x";
+/* ===== EINSTELLUNG: Adresse deiner Firebase Realtime Database (siehe Anleitung) ===== */
+const DB_URL="https://terminfindung-43945-default-rtdb.europe-west1.firebasedatabase.app";   // z. B. "https://mein-projekt-default-rtdb.europe-west1.firebasedatabase.app"
+/* ====================================================================================== */
+const BASE=DB_URL.replace(/\/+$/,"");
+const toArr=v=>Array.isArray(v)?v.filter(Boolean):(v&&typeof v==="object"?Object.values(v):[]);
+let db=null,people=[],mine=new Set(),me="",day=iso(DAYS[0]),loaded=false,sub=null;
+const isAdmin=()=>slug(me)==="lukas";
+
+/* ---------- Gate ---------- */
+const ALLOWED=["Gabriel","Niels","Luis","Niklas","Lukas","Matthias"];
+$("name").addEventListener("input",()=>{$("go").disabled=!$("name").value.trim();$("err").textContent=""});
+$("name").addEventListener("keydown",e=>{if(e.key==="Enter"&&$("name").value.trim())enter()});
+$("go").onclick=enter;
+$("chg").onclick=()=>{clearTimeout(st);flush();me="";mine=new Set();$("app").classList.add("hide");$("gate").classList.remove("hide");$("admin").classList.add("hide");$("msg").textContent=""};
+async function enter(){
+  const typed=$("name").value.trim();if(!typed)return;
+  const ok=ALLOWED.find(a=>slug(a)===slug(typed));
+  if(!ok){$("err").textContent="Diesen Namen kenne ich nicht. Zugang haben nur die eingeladenen Personen.";return}
+  if(!BASE){$("err").textContent="Die Datenbank ist noch nicht eingerichtet (siehe Anleitung).";return}
+  $("go").disabled=true;$("err").textContent="Lade …";
+  try{
+    const r=await fetch(BASE+"/people/"+slug(ok)+".json");if(!r.ok)throw 0;
+    const p=await r.json();mine=new Set(toArr(p&&p.slots));
+  }catch(e){$("err").textContent="Verbindung zur Datenbank fehlgeschlagen. Bitte neu laden.";$("go").disabled=false;return}
+  $("go").disabled=false;$("err").textContent="";
+  me=ok;
+  $("hi").textContent=me;$("msg").textContent="Deine Auswahl wird automatisch gespeichert.";
+  $("gate").classList.add("hide");$("app").classList.remove("hide");
+  $("admin").classList.toggle("hide",!isAdmin());
+  paintMine();render();
+}
+
+/* ---------- Auswahl ---------- */
+let wk=0;const TODAY=iso(new Date()),NW=DAYS.length/7;
+const wkRange=i=>lblD(DAYS[i*7])+" – "+lblD(DAYS[i*7+6]);
+function paintMine(){
+  const ds=DAYS.slice(wk*7,wk*7+7);
+  $("wl").innerHTML=wkRange(wk)+"<span>"+(wk===0?"diese Woche":wk===1?"nächste Woche":"in "+wk+" Wochen")+" · "+(wk+1)+" von "+NW+"</span>";
+  $("wp").disabled=wk===0;$("wn").disabled=wk>=NW-1;
+  let h="<div></div>"+ds.map(d=>{const k=iso(d);const full=HOURS.every(x=>mine.has(k+"|"+x));
+    return "<button type='button' class='dh"+(full?" full":"")+"' data-day='"+k+"'"+(k<TODAY?" disabled":"")+">"+lbl(d)+"<b>"+d.getDate()+"."+(d.getMonth()+1)+".</b></button>"}).join("");
+  for(const x of HOURS){
+    h+="<button type='button' class='hl' data-hr='"+x+"'>"+x+"</button>"+ds.map(d=>{const k=iso(d)+"|"+x;return "<button type='button' class='c"+(mine.has(k)?" on":"")+"' data-k='"+k+"'"+(iso(d)<TODAY?" disabled":"")+" aria-label='"+lblLong(d)+", "+x+" bis "+(x+1)+" Uhr'></button>"}).join("");
+  }
+  $("grid").innerHTML=h;
+  const c=[...mine].length;
+  $("cnt").textContent=c?("Ausgewählt: "+c+(c===1?" Stunde":" Stunden")):"Noch nichts ausgewählt.";
+}
+$("wp").onclick=()=>{if(wk>0){wk--;paintMine()}};
+$("wn").onclick=()=>{if(wk<NW-1){wk++;paintMine()}};
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const ds=DAYS.slice(wk*7,wk*7+7);
+  const flip=ks=>{const all=ks.every(k=>mine.has(k));ks.forEach(k=>all?mine.delete(k):mine.add(k))};
+  if(b.dataset.k){const k=b.dataset.k;mine.has(k)?mine.delete(k):mine.add(k)}
+  else if(b.dataset.day){flip(HOURS.map(x=>b.dataset.day+"|"+x))}
+  else if(b.dataset.hr){flip(ds.filter(d=>iso(d)>=TODAY).map(d=>iso(d)+"|"+b.dataset.hr))}
+  else return;
+  paintMine();queueSave();
+});
+let st=null,busy=false,dirty=false;
+function queueSave(){dirty=true;$("msg").textContent="Speichere …";clearTimeout(st);st=setTimeout(flush,500)}
+async function flush(){
+  if(!dirty||!me)return;
+  if(busy){st=setTimeout(flush,300);return}
+  busy=true;dirty=false;
+  try{
+    const r=await fetch(BASE+"/people/"+slug(me)+".json",{method:"PUT",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({name:me,slots:[...mine],updated:Date.now()})});
+    if(!r.ok)throw new Error(r.status);
+    if(!dirty)$("msg").textContent="Automatisch gespeichert ✓";
+    if(isAdmin())load();
+  }catch(e){
+    dirty=true;
+    $("msg").textContent="Speichern hat nicht geklappt. Tippe eine Stunde an, um es erneut zu versuchen.";
+  }
+  busy=false;
+}
+addEventListener("pagehide",()=>{clearTimeout(st);flush()});
+
+/* ---------- Auswertung (nur Lukas) ---------- */
+function render(){
+  if(!isAdmin())return;
+  const n=people.length;
+  $("who").textContent=n?("Eingetragen ("+n+"): "+people.map(p=>p.name).join(", ")):"Noch niemand eingetragen.";
+  const sets={};
+  for(const p of people)for(const k of p.slots||[]){(sets[k]=sets[k]||[]).push(p.name)}
+  let h="<tr><th class='d'></th>"+HOURS.map(x=>"<th>"+x+"</th>").join("")+"</tr>";
+  for(const d of DAYS.filter(d=>HOURS.some(x=>(sets[iso(d)+"|"+x]||[]).length))){h+="<tr><th class='d'>"+lbl(d)+" "+lblD(d)+"</th>";
+    for(const x of HOURS){const c=(sets[iso(d)+"|"+x]||[]).length;
+      const full=n>1&&c===n;
+      const st=c&&!full?" style='background:color-mix(in srgb,var(--on) "+Math.round((0.15+0.6*c/n)*100)+"%,var(--bg))'":"";
+      h+="<td><div class='"+(full?"all":"")+"'"+st+">"+(c||"")+"</div></td>"}
+    h+="</tr>"}
+  $("heat").innerHTML=h;
+
+  const best=$("best");best.className="";
+  if(!n){best.className="mute";best.textContent="Sobald jemand Zeiten einträgt, erscheinen hier die besten Termine.";return}
+  /* Stunden zu Zeiträumen zusammenfassen (gleiche Personen, aufeinanderfolgend) */
+  const ranges=[];
+  for(const d of DAYS){let cur=null;
+    for(const x of HOURS){const k=iso(d)+"|"+x,who=(sets[k]||[]).slice().sort();const key=who.join("\u0001");
+      if(who.length&&cur&&cur.key===key&&cur.to===x){cur.to=x+1}
+      else{cur=who.length?{d,from:x,to:x+1,key,who}:null;if(cur)ranges.push(cur)}}}
+  const fmt=r=>lblLong(r.d)+", "+r.from+"–"+r.to+" Uhr";
+  const full=ranges.filter(r=>r.who.length===n).sort((a,b)=>(b.to-b.from)-(a.to-a.from));
+  let out="";
+  if(n===1){out="<p class='mute' style='margin:0'>Erst eine Person hat eingetragen. Sobald weitere dazukommen, wird hier der gemeinsame Termin berechnet.</p>"}
+  else if(full.length){
+    out="<p style='margin:0 0 8px'><b>Alle "+n+" können:</b></p><ul>"+full.map(r=>"<li>"+esc(fmt(r))+"<span class='tag'>"+(r.to-r.from)+" Std.</span></li>").join("")+"</ul>";
+  }else{
+    const alt=ranges.sort((a,b)=>b.who.length-a.who.length||(b.to-b.from)-(a.to-a.from)).slice(0,6);
+    out="<p style='margin:0 0 8px'>Aktuell gibt es keinen Zeitraum, in dem alle "+n+" können. Die besten Alternativen:</p><ul>"+
+      alt.map(r=>{const miss=people.map(p=>p.name).filter(x=>!r.who.includes(x));
+        return "<li>"+esc(fmt(r))+"<span class='tag n'>"+r.who.length+" von "+n+"</span><div class='mute'>Es fehlt: "+miss.map(esc).join(", ")+"</div></li>"}).join("")+"</ul>";
+  }
+  best.innerHTML=out;
+}
+
+/* ---------- Daten ---------- */
+async function load(){
+  if(!BASE)return;
+  try{
+    const r=await fetch(BASE+"/people.json");if(!r.ok)throw 0;
+    const o=(await r.json())||{};
+    people=Object.entries(o).filter(([,v])=>v&&v.name).map(([id,v])=>({id,name:v.name,slots:toArr(v.slots),updated:v.updated||0})).sort((a,b)=>a.updated-b.updated);
+    loaded=true;render();
+  }catch(e){if(!loaded&&$("best"))$("best").textContent="Daten konnten nicht geladen werden."}
+}
+if(!BASE){$("err").textContent="Die Datenbank ist noch nicht eingerichtet (siehe Anleitung).";}
+else{load();setInterval(()=>{if(!document.hidden&&isAdmin()&&me)load()},5000)}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)return;
+  if(iso(new Date())!==TODAY){location.reload();return}   // neuer Tag: Seite neu aufbauen
+  if(isAdmin()&&me)load();
+});
+</script>
+</body>
+</html>
