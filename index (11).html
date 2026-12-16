@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Slotty</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f6f5e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f7f6f2;--card:#fff;--fg:#1f2328;--mute:#6b7280;--line:#e3e1da;--acc:#2f6f5e;--accfg:#fff;--on:#2f6f5e;--all:#f0b429;--allfg:#1f2328;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16181a;--card:#202326;--fg:#eceae4;--mute:#9aa0a6;--line:#33373b;--acc:#5fb59d;--accfg:#10201b;--on:#5fb59d;--all:#e0a82e;--allfg:#1a1a1a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16181a;--card:#202326;--fg:#eceae4;--mute:#9aa0a6;--line:#33373b;--acc:#5fb59d;--accfg:#10201b;--on:#5fb59d;--all:#e0a82e;--allfg:#1a1a1a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+main{max-width:720px;margin:0 auto;padding:20px 14px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:6px;font-size:.9rem}
+input[type=text],input[type=password]{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.btn{font:inherit;font-weight:600;padding:11px 18px;border-radius:10px;border:0;background:var(--acc);color:var(--accfg);cursor:pointer;margin-top:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.lnk{font:inherit;background:none;border:0;color:var(--acc);cursor:pointer;padding:0;text-decoration:underline}
+.msg{margin-left:10px;font-size:.9rem;color:var(--mute)}
+.mute{color:var(--mute);font-size:.9rem}
+.hide{display:none}
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+.chip{flex:0 0 auto;min-width:68px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:.85rem;text-align:center;cursor:pointer}
+.chip b{display:block;font-size:.95rem}
+.chip.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.chip i{display:block;font-style:normal;font-size:.75rem;color:var(--mute);min-height:1.1em}
+.chip.has i{color:var(--acc);font-weight:700}
+.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.hours button{height:44px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:.9rem;cursor:pointer}
+.hours button.on{background:var(--on);color:var(--accfg);border-color:var(--on);font-weight:700}
+.wk{display:flex;gap:8px;margin:12px 0}
+.wk #wp,.wk #wn{flex:0 0 52px;font-size:1.3rem;padding:0}
+.wk .mid{line-height:1.25;font-weight:700}
+.wk .mid span{display:block;font-weight:400;font-size:.78rem;color:var(--mute)}
+.wk button:disabled{opacity:.35;cursor:default}
+.grid button:disabled{opacity:.3;cursor:default}
+.wk button{flex:1;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;font-size:.88rem;cursor:pointer}
+.wk button.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset;font-weight:700}
+.grid{display:grid;grid-template-columns:30px repeat(7,1fr);gap:4px}
+.grid button{font:inherit;color:var(--fg);cursor:pointer;border:1px solid var(--line);background:var(--bg);border-radius:7px;padding:0}
+.grid .c{height:30px}
+.grid .c.on{background:var(--on);border-color:var(--on)}
+.grid .dh{padding:4px 0;font-size:.72rem;color:var(--mute);line-height:1.2;background:var(--card)}
+.grid .dh b{display:block;font-size:.78rem;color:var(--fg)}
+.grid .dh.full{background:var(--on);border-color:var(--on);color:var(--accfg)}
+.grid .dh.full b{color:var(--accfg)}
+.grid .hl{border:0;background:none;font-size:.78rem;color:var(--mute);text-align:right;padding-right:4px}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:separate;border-spacing:3px}
+th{font-weight:500;font-size:.72rem;color:var(--mute);text-align:center;padding:1px;min-width:28px}
+th.d{text-align:left;white-space:nowrap;color:var(--fg);font-size:.82rem;padding-right:8px;position:sticky;left:0;background:var(--card)}
+td div{height:28px;min-width:28px;border-radius:6px;border:1px solid var(--line);background:var(--bg);font-size:.78rem;font-weight:600;display:flex;align-items:center;justify-content:center}
+td div.all{background:var(--all);color:var(--allfg);border-color:var(--all)}
+ul{list-style:none;padding:0;margin:0}
+li{padding:10px 0;border-top:1px solid var(--line)}
+li:first-child{border-top:0}
+.tag{display:inline-block;background:var(--all);color:var(--allfg);border-radius:20px;padding:1px 9px;font-size:.78rem;font-weight:700;margin-left:6px}
+.tag.n{background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+#offline{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--bg);color:var(--fg)}
+#offline.show{display:flex}
+#offline .i{font-size:3rem}
+#offline h2{font-size:1.4rem;margin:12px 0 8px}
+#offline p{color:var(--mute);margin:0}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 14px}
+.tabs button{flex:0 0 auto;font:inherit;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.tabs button.sel{background:var(--acc);color:var(--accfg);border-color:var(--acc);font-weight:700}
+.f{display:grid;gap:8px}
+.f input,.f select,.ev select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);min-width:0}
+.row{display:flex;gap:8px}
+.row button{font:inherit;font-weight:600;padding:0 14px;border-radius:10px;border:0;background:var(--acc);color:var(--accfg);cursor:pointer}
+.f .btn{margin-top:4px}
+.ev{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--bg)}
+.evh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.x,.ctl button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:2px 9px;cursor:pointer}
+.rs{display:flex;gap:6px;margin:10px 0 6px}
+.rs button{flex:1;font:inherit;font-size:.88rem;padding:8px 4px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.rs button.on{color:var(--accfg);font-weight:700}
+.rs button.on.yes{background:var(--on);border-color:var(--on)}
+.rs button.on.maybe{background:var(--all);border-color:var(--all);color:var(--allfg)}
+.rs button.on.no{background:#c0392b;border-color:#c0392b;color:#fff}
+.ev ol{padding-left:22px;margin:8px 0}
+.ev li{border:0;padding:5px 0}
+.ctl{float:right}.ctl button{margin-left:4px}
+.chatbox{display:grid;grid-template-columns:210px minmax(0,1fr);height:calc(100dvh - 200px);min-height:420px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);margin-bottom:16px}
+.chatbox.hide{display:none}
+.chside{display:flex;flex-direction:column;gap:2px;padding:12px 8px;background:var(--bg);border-right:1px solid var(--line);overflow-y:auto;min-width:0}
+.chside h3{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:2px 8px 6px}
+.chans{display:flex;flex-direction:column;gap:2px}
+.chn{font:inherit;text-align:left;padding:7px 10px;border:0;border-radius:8px;background:none;color:var(--mute);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chn:hover{background:var(--line);color:var(--fg)}
+.chn.sel{background:var(--acc);color:var(--accfg);font-weight:700}
+.chside .f{margin-top:auto;padding-top:10px}
+.chmain{display:flex;flex-direction:column;min-width:0;min-height:0}
+.chhead{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.msgs{flex:1;min-height:0;overflow-y:auto;padding:10px 0;overscroll-behavior:contain}
+.day{display:flex;align-items:center;gap:10px;margin:14px 16px 6px;color:var(--mute);font-size:.75rem;font-weight:600}
+.day::before,.day::after{content:"";flex:1;height:1px;background:var(--line)}
+.m{display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 12px;padding:2px 16px;position:relative}
+.m:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.m.first{margin-top:12px}
+.av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:1rem;user-select:none}
+.m .h{display:flex;align-items:baseline;gap:8px;min-width:0}
+.m .h b{color:var(--fg)}
+.m .h span{font-size:.72rem;color:var(--mute)}
+.m .tx{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
+.m .gt{font-size:.68rem;color:var(--mute);text-align:center;opacity:0;align-self:center}
+.m:hover .gt{opacity:1}
+.m .x{position:absolute;right:12px;top:2px;opacity:0}
+.m:hover .x,.m .x:focus-visible{opacity:1}
+@media (hover:none){.m .x{opacity:1}}
+.m img,.m video{max-width:min(100%,420px);max-height:360px;border-radius:10px;display:block;margin-top:6px}
+.m audio{width:min(100%,320px);margin-top:6px;display:block}
+.m a{color:var(--acc)}
+.comp{display:flex;align-items:flex-end;gap:6px;margin:0 12px 12px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.comp textarea{flex:1;min-width:0;resize:none;font:inherit;line-height:1.4;max-height:140px;padding:8px 6px;border:0;outline:0;background:transparent;color:var(--fg)}
+.comp button{font:inherit;border:0;background:none;color:var(--mute);border-radius:10px;width:40px;height:40px;cursor:pointer;font-size:1.15rem;flex:0 0 auto;padding:0}
+.comp button:hover{background:var(--line);color:var(--fg)}
+.comp button.send{background:var(--acc);color:var(--accfg)}
+.comp button.recing{background:#c0392b;color:#fff}
+#cm{padding:0 16px 8px;min-height:1px}
+body.chatmode main{max-width:none;height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;padding:10px 12px}
+body.chatmode h1,body.chatmode #bm{display:none}
+body.chatmode .sub{margin:0 0 8px;flex:0 0 auto}
+body.chatmode .tabs{margin:0 0 8px;flex:0 0 auto}
+body.chatmode #app:not(.hide),body.chatmode #p-band:not(.hide){display:flex;flex-direction:column;flex:1;min-height:0}
+body.chatmode .chatbox{height:auto;flex:1;min-height:0;margin-bottom:0}
+@media (max-width:680px){
+.chatbox{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);height:calc(100dvh - 190px)}
+.chside{flex-direction:row;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:8px}
+.chside h3{display:none}
+.chhead{display:none}
+.chans{display:contents}
+.chn{flex:0 0 auto;border:1px solid var(--line)}
+.chside .f{margin:0;padding:0;flex:0 0 auto;min-width:220px}
+}
+</style>
+</head>
+<body>
+<div id="offline" role="alert"><div><div class="i">📡</div><h2>Keine Internetverbindung</h2><p>Slotty funktioniert offline nicht.<br>Bitte verbinde dich mit dem Internet.</p></div></div>
+<main>
+  <h1>Slotty</h1>
+
+  <section class="card" id="gate">
+    <h2>Wer bist du?</h2>
+    <label for="name">Dein Name</label>
+    <input type="text" id="name" maxlength="30" placeholder="z. B. Anna" autocomplete="off">
+    <div id="pwrow" class="hide" style="margin-top:12px"><label for="pw">Passwort</label><input type="password" id="pw" autocomplete="current-password" maxlength="64"><label style="display:flex;gap:8px;align-items:center;margin:10px 0 0;font-weight:400"><input type="checkbox" id="pwkeep" checked style="width:auto;margin:0"> Auf diesem Gerät merken</label></div>
+    <button class="btn" id="go" disabled>Weiter</button>
+    <div class="mute" id="err" style="margin-top:10px"></div>
+  </section>
+
+  <div id="app" class="hide">
+    <p class="sub">Hallo <b id="hi"></b>! <button class="lnk" id="chg">Name ändern</button></p>
+
+    <div id="tabs" class="tabs"></div>
+    <div id="p-slots">
+    <section class="card">
+      <h2>Wann hast du Zeit?</h2>
+      <div class="mute">Tippe die Felder an, in denen du Zeit hast (grün = du kannst). Die Zahl links ist der Beginn der Stunde, 8 bedeutet 8–9 Uhr. Tipp auf einen Tag oben wählt ihn ganz aus, Tipp auf eine Uhrzeit wählt sie für die ganze Woche aus.</div>
+      <div class="wk"><button type="button" id="wp" aria-label="Vorherige Woche">‹</button><button type="button" id="wl" class="mid"></button><button type="button" id="wn" aria-label="Nächste Woche">›</button></div>
+      <div class="grid" id="grid"></div>
+      <div class="mute" id="cnt" style="margin-top:10px"></div>
+      <div class="msg" id="msg" style="margin:14px 0 0">Deine Auswahl wird automatisch gespeichert.</div>
+    </section>
+
+    <div id="admin" class="hide">
+      <section class="card">
+        <h2>Wann können alle?</h2>
+        <div id="best" class="mute">Lade …</div>
+      </section>
+      <section class="card">
+        <h2>Übersicht</h2>
+        <div class="mute" id="who"></div>
+        <div class="scroll"><table id="heat"></table></div>
+      </section>
+    </div>
+    </div>
+    <div id="p-band" class="hide"></div>
+  </div>
+</main>
+<script>
+const H0=8,H1=22;
+const HOURS=[];for(let h=H0;h<H1;h++)HOURS.push(h);
+const DAYS=[];
+(function(){const t=new Date();t.setHours(12,0,0,0);
+  const s=new Date(t);s.setDate(t.getDate()-((t.getDay()+6)%7));
+  const e=new Date(t);e.setMonth(e.getMonth()+3);
+  const weeks=Math.ceil((Math.round((e-s)/864e5)+1)/7);
+  for(let i=0;i<weeks*7;i++){const d=new Date(s);d.setDate(s.getDate()+i);DAYS.push(d)}})();
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const lbl=d=>d.toLocaleDateString("de-AT",{weekday:"short"});
+const lblD=d=>d.getDate()+"."+(d.getMonth()+1)+".";
+const lblLong=d=>d.toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=n=>n.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"")||"x";
+/* ===== EINSTELLUNG: Adresse deiner Firebase Realtime Database (siehe Anleitung) ===== */
+const DB_URL="https://terminfindung-43945-default-rtdb.europe-west1.firebasedatabase.app";   // z. B. "https://mein-projekt-default-rtdb.europe-west1.firebasedatabase.app"
+/* ====================================================================================== */
+const BASE=DB_URL.replace(/\/+$/,"");
+const toArr=v=>Array.isArray(v)?v.filter(Boolean):(v&&typeof v==="object"?Object.values(v):[]);
+let db=null,people=[],mine=new Set(),me="",day=iso(DAYS[0]),loaded=false,sub=null;
+const ADMIN="Lukas";   // Admin: hier den Namen ändern, falls jemand anderes übernimmt
+const isAdmin=()=>!!me&&slug(me)===slug(ADMIN);
+/* Passwort für den Admin: nur ein Hash (PBKDF2-SHA256), nie das Passwort selbst. Neues Passwort = neuen Hash eintragen. */
+const ADMIN_SALT="263cd7e2e9fed0e0",ADMIN_HASH="b25cebbdd279afa9ad5078f969bba38e89eef1a252c696f5afb0e0f1587816e7",ADMIN_ITER=300000;
+async function pwHash(p){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(p),"PBKDF2",false,["deriveBits"]);const b=await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(ADMIN_SALT),iterations:ADMIN_ITER},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
+async function adminOk(p){
+  let x=null;
+  if(p)x=await pwHash(p);else{try{x=localStorage.getItem("slotty-admin")}catch(e){}}
+  if(x&&x===ADMIN_HASH){if(p&&$("pwkeep").checked){try{localStorage.setItem("slotty-admin",x)}catch(e){}}return true}
+  return false;
+}
+const delBtn=p=>isAdmin()?"<button class='x' data-a='del' data-p='"+p+"'>✕</button>":"";
+
+/* ---------- Gate ---------- */
+const ALLOWED=["Gabriel","Niels","Luis","Niklas","Lukas","Matthias"];
+const ROLES={Niels:"Gesang",Gabriel:"Posaune",Luis:"Gitarre, Bass",Matthias:"Gitarre, Bass",Lukas:"Schlagzeug, Keyboard",Niklas:"Schlagzeug, Keyboard"};   // Rollen hier ändern
+$("name").addEventListener("input",()=>{$("go").disabled=!$("name").value.trim();$("err").textContent="";if(slug($("name").value)!==slug(ADMIN))$("pwrow").classList.add("hide")});
+$("pw").addEventListener("keydown",e=>{if(e.key==="Enter")enter()});
+$("name").addEventListener("keydown",e=>{if(e.key==="Enter"&&$("name").value.trim())enter()});
+$("go").onclick=enter;
+$("chg").onclick=()=>{try{localStorage.removeItem("slotty-admin")}catch(e){}$("pw").value="";$("pwrow").classList.add("hide");document.body.classList.remove("chatmode");clearTimeout(st);flush();me="";mine=new Set();$("app").classList.add("hide");$("gate").classList.remove("hide");$("admin").classList.add("hide");$("msg").textContent=""};
+async function enter(){
+  const typed=$("name").value.trim();if(!typed)return;
+  const ok=ALLOWED.find(a=>slug(a)===slug(typed));
+  if(!ok){$("err").textContent="Diesen Namen kenne ich nicht. Zugang haben nur die eingeladenen Personen.";return}
+  if(!BASE){$("err").textContent="Die Datenbank ist noch nicht eingerichtet (siehe Anleitung).";return}
+  if(slug(ok)===slug(ADMIN)){
+    const pw=$("pw").value;let good=false;
+    $("go").disabled=true;
+    try{good=await adminOk(pw)}catch(e){$("err").textContent="Die Passwortprüfung geht nur über eine https-Adresse.";$("go").disabled=false;return}
+    if(!good){
+      $("pwrow").classList.remove("hide");$("pw").focus();
+      $("err").textContent=pw?"Falsches Passwort.":"Für "+ADMIN+" brauchst du ein Passwort.";
+      if(pw)await new Promise(r=>setTimeout(r,800));
+      $("go").disabled=false;return;
+    }
+    $("pw").value="";
+  }
+  $("go").disabled=true;$("err").textContent="Lade …";
+  try{
+    const r=await fetch(BASE+"/people/"+slug(ok)+".json");if(!r.ok)throw 0;
+    const p=await r.json();mine=new Set(toArr(p&&p.slots));
+  }catch(e){$("err").textContent="Verbindung zur Datenbank fehlgeschlagen. Bitte neu laden.";$("go").disabled=false;return}
+  $("go").disabled=false;$("err").textContent="";
+  me=ok;
+  $("hi").textContent=me+(isAdmin()?" (Admin)":"");$("msg").textContent="Deine Auswahl wird automatisch gespeichert.";
+  $("gate").classList.add("hide");$("app").classList.remove("hide");
+  $("admin").classList.toggle("hide",!isAdmin());showTab("slots");bandLoad();
+  paintMine();render();
+}
+
+/* ---------- Auswahl ---------- */
+let wk=0;const TODAY=iso(new Date()),NW=DAYS.length/7;
+const wkRange=i=>lblD(DAYS[i*7])+" – "+lblD(DAYS[i*7+6]);
+function paintMine(){
+  const ds=DAYS.slice(wk*7,wk*7+7);
+  $("wl").innerHTML=wkRange(wk)+"<span>"+(wk===0?"diese Woche":wk===1?"nächste Woche":"in "+wk+" Wochen")+" · "+(wk+1)+" von "+NW+"</span>";
+  $("wp").disabled=wk===0;$("wn").disabled=wk>=NW-1;
+  let h="<div></div>"+ds.map(d=>{const k=iso(d);const full=HOURS.every(x=>mine.has(k+"|"+x));
+    return "<button type='button' class='dh"+(full?" full":"")+"' data-day='"+k+"'"+(k<TODAY?" disabled":"")+">"+lbl(d)+"<b>"+d.getDate()+"."+(d.getMonth()+1)+".</b></button>"}).join("");
+  for(const x of HOURS){
+    h+="<button type='button' class='hl' data-hr='"+x+"'>"+x+"</button>"+ds.map(d=>{const k=iso(d)+"|"+x;return "<button type='button' class='c"+(mine.has(k)?" on":"")+"' data-k='"+k+"'"+(iso(d)<TODAY?" disabled":"")+" aria-label='"+lblLong(d)+", "+x+" bis "+(x+1)+" Uhr'></button>"}).join("");
+  }
+  $("grid").innerHTML=h;
+  const c=[...mine].length;
+  $("cnt").textContent=c?("Ausgewählt: "+c+(c===1?" Stunde":" Stunden")):"Noch nichts ausgewählt.";
+}
+$("wp").onclick=()=>{if(wk>0){wk--;paintMine()}};
+$("wn").onclick=()=>{if(wk<NW-1){wk++;paintMine()}};
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  const ds=DAYS.slice(wk*7,wk*7+7);
+  const flip=ks=>{const all=ks.every(k=>mine.has(k));ks.forEach(k=>all?mine.delete(k):mine.add(k))};
+  if(b.dataset.k){const k=b.dataset.k;mine.has(k)?mine.delete(k):mine.add(k)}
+  else if(b.dataset.day){flip(HOURS.map(x=>b.dataset.day+"|"+x))}
+  else if(b.dataset.hr){flip(ds.filter(d=>iso(d)>=TODAY).map(d=>iso(d)+"|"+b.dataset.hr))}
+  else return;
+  paintMine();queueSave();
+});
+let st=null,busy=false,dirty=false;
+function queueSave(){dirty=true;$("msg").textContent="Speichere …";clearTimeout(st);st=setTimeout(flush,500)}
+async function flush(){
+  if(!dirty||!me)return;
+  if(busy){st=setTimeout(flush,300);return}
+  busy=true;dirty=false;
+  try{
+    const r=await fetch(BASE+"/people/"+slug(me)+".json",{method:"PUT",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({name:me,slots:[...mine],updated:Date.now()})});
+    if(!r.ok)throw new Error(r.status);
+    if(!dirty)$("msg").textContent="Automatisch gespeichert ✓";
+    if(isAdmin())load();
+  }catch(e){
+    dirty=true;
+    $("msg").textContent="Speichern hat nicht geklappt. Tippe eine Stunde an, um es erneut zu versuchen.";
+  }
+  busy=false;
+}
+addEventListener("pagehide",()=>{clearTimeout(st);flush()});
+
+/* ---------- Auswertung (nur Lukas) ---------- */
+function render(){
+  if(!isAdmin())return;
+  const n=people.length;
+  $("who").textContent=n?("Eingetragen ("+n+"): "+people.map(p=>p.name).join(", ")):"Noch niemand eingetragen.";
+  const sets={};
+  for(const p of people)for(const k of p.slots||[]){(sets[k]=sets[k]||[]).push(p.name)}
+  let h="<tr><th class='d'></th>"+HOURS.map(x=>"<th>"+x+"</th>").join("")+"</tr>";
+  for(const d of DAYS.filter(d=>HOURS.some(x=>(sets[iso(d)+"|"+x]||[]).length))){h+="<tr><th class='d'>"+lbl(d)+" "+lblD(d)+"</th>";
+    for(const x of HOURS){const c=(sets[iso(d)+"|"+x]||[]).length;
+      const full=n>1&&c===n;
+      const st=c&&!full?" style='background:color-mix(in srgb,var(--on) "+Math.round((0.15+0.6*c/n)*100)+"%,var(--bg))'":"";
+      h+="<td><div class='"+(full?"all":"")+"'"+st+">"+(c||"")+"</div></td>"}
+    h+="</tr>"}
+  $("heat").innerHTML=h;
+
+  const best=$("best");best.className="";
+  if(!n){best.className="mute";best.textContent="Sobald jemand Zeiten einträgt, erscheinen hier die besten Termine.";return}
+  /* Stunden zu Zeiträumen zusammenfassen (gleiche Personen, aufeinanderfolgend) */
+  const ranges=[];
+  for(const d of DAYS){let cur=null;
+    for(const x of HOURS){const k=iso(d)+"|"+x,who=(sets[k]||[]).slice().sort();const key=who.join("\u0001");
+      if(who.length&&cur&&cur.key===key&&cur.to===x){cur.to=x+1}
+      else{cur=who.length?{d,from:x,to:x+1,key,who}:null;if(cur)ranges.push(cur)}}}
+  const fmt=r=>lblLong(r.d)+", "+r.from+"–"+r.to+" Uhr";
+  const full=ranges.filter(r=>r.who.length===n).sort((a,b)=>(b.to-b.from)-(a.to-a.from));
+  let out="";
+  if(n===1){out="<p class='mute' style='margin:0'>Erst eine Person hat eingetragen. Sobald weitere dazukommen, wird hier der gemeinsame Termin berechnet.</p>"}
+  else if(full.length){
+    out="<p style='margin:0 0 8px'><b>Alle "+n+" können:</b></p><ul>"+full.map(r=>"<li>"+esc(fmt(r))+"<span class='tag'>"+(r.to-r.from)+" Std.</span></li>").join("")+"</ul>";
+  }else{
+    const alt=ranges.sort((a,b)=>b.who.length-a.who.length||(b.to-b.from)-(a.to-a.from)).slice(0,6);
+    out="<p style='margin:0 0 8px'>Aktuell gibt es keinen Zeitraum, in dem alle "+n+" können. Die besten Alternativen:</p><ul>"+
+      alt.map(r=>{const miss=people.map(p=>p.name).filter(x=>!r.who.includes(x));
+        return "<li>"+esc(fmt(r))+"<span class='tag n'>"+r.who.length+" von "+n+"</span><div class='mute'>Es fehlt: "+miss.map(esc).join(", ")+"</div></li>"}).join("")+"</ul>";
+  }
+  best.innerHTML=out;
+}
+
+/* ---------- Online-Pflicht ---------- */
+function netState(){$("offline").classList.toggle("show",!navigator.onLine)}
+addEventListener("online",()=>{netState();if(BASE&&me&&isAdmin())load();if(dirty)flush()});
+addEventListener("offline",netState);
+netState();
+if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+
+/* ---------- Bandmanagement ---------- */
+const TABS=[["slots","Zeiten"],["rehearsals","Proben"],["gigs","Gigs"],["songs","Songs"],["setlists","Setlists"],["chat","Chat"],["band","Band"]];
+let band={rehearsals:{},gigs:{},songs:{},setlists:{},channels:{}},tab="slots",lastBand="";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const bapi=async(m,p,b)=>{const r=await fetch(BASE+"/band/"+p+".json",{method:m,headers:{"Content-Type":"application/json"},body:b===undefined?undefined:JSON.stringify(b)});if(!r.ok)throw 0;return r.json()};
+const lst=o=>Object.entries(o||{}).map(([id,v])=>({id,...v}));
+const fdate=(d,t)=>new Date(d+"T12:00").toLocaleDateString("de-AT",{weekday:"short",day:"numeric",month:"numeric"})+(t?", "+t+" Uhr":"");
+const byTitle=(a,b)=>String(a.title||a.name).localeCompare(String(b.title||b.name),"de");
+const evForm=(k,h)=>"<section class='card' id='s-"+k+"'><h2>"+h+"</h2><div class='f'><input type='text' id='"+k+"-title' placeholder='Titel"+(k==="gigs"?"":" (optional)")+"' maxlength='60'><div class='row'><input type='date' id='"+k+"-date'><input type='time' id='"+k+"-time'></div><input type='text' id='"+k+"-place' placeholder='Ort' maxlength='60'><input type='text' id='"+k+"-note' placeholder='Notiz (optional)' maxlength='120'><button class='btn' data-a='addev' data-k='"+k+"'>Hinzufügen</button></div><div id='l-"+k+"'></div></section>";
+function buildBand(){
+  $("p-band").innerHTML="<div class='msg' id='bm' style='margin:0 0 8px'></div>"+evForm("rehearsals","Proben")+evForm("gigs","Gigs")+
+  "<section class='card' id='s-songs'><h2>Songs</h2><div class='f'><input type='text' id='songs-title' placeholder='Songtitel' maxlength='60'><input type='text' id='songs-artist' placeholder='Interpret (optional)' maxlength='60'><div class='row'><input type='number' id='songs-min' placeholder='Dauer in Min.' min='0' max='60'><input type='text' id='songs-note' placeholder='Notiz (z. B. Tonart)' maxlength='60'></div><button class='btn' data-a='addsong2'>Song hinzufügen</button></div><div id='l-songs'></div></section>"+
+  "<section class='card' id='s-setlists'><h2>Setlists</h2><div class='f'><div class='row'><input type='text' id='setlists-name' placeholder='Name der Setlist' maxlength='60'><button data-a='addset'>Anlegen</button></div></div><div id='l-setlists'></div></section>"+
+  CHATHTML+"<section class='card' id='s-band'><h2>Die Band</h2><div id='l-band'></div></section>";
+}
+function evList(k){
+  const it=lst(band[k]).filter(e=>e.date>=TODAY).sort((a,b)=>(a.date+(a.time||"")).localeCompare(b.date+(b.time||"")));
+  if(!it.length)return "<p class='mute'>Noch nichts geplant.</p>";
+  return it.map(e=>{const r=e.rsvp||{},by=v=>ALLOWED.filter(n=>r[slug(n)]===v),open=ALLOWED.filter(n=>!r[slug(n)]),my=r[slug(me)],j=a=>a.join(", ")||"–";
+    return "<div class='ev'><div class='evh'><b>"+esc(e.title||"")+"</b>"+delBtn(k+"/"+e.id)+"</div><div>"+fdate(e.date,e.time)+(e.place?" · "+esc(e.place):"")+"</div>"+(e.note?"<div class='mute'>"+esc(e.note)+"</div>":"")+
+    "<div class='rs'>"+[["yes","Zusage"],["maybe","Vielleicht"],["no","Absage"]].map(x=>"<button type='button' data-a='rsvp' data-p='"+k+"/"+e.id+"' data-v='"+x[0]+"' class='"+(my===x[0]?"on "+x[0]:"")+"'>"+x[1]+"</button>").join("")+"</div>"+
+    "<div class='mute'>✓ "+j(by("yes"))+" · ? "+j(by("maybe"))+" · ✗ "+j(by("no"))+"<br>Offen: "+j(open)+"</div></div>"}).join("");
+}
+function songList(){
+  const it=lst(band.songs).sort(byTitle);if(!it.length)return "<p class='mute'>Noch keine Songs.</p>";
+  return it.map(x=>"<div class='ev'><div class='evh'><b>"+esc(x.title)+"</b>"+delBtn("songs/"+x.id)+"</div><div class='mute'>"+[x.artist,x.min?x.min+" Min.":"",x.note].filter(Boolean).map(esc).join(" · ")+"</div></div>").join("");
+}
+const cur=s=>toArr((band.setlists[s]||{}).songs).filter(i=>band.songs[i]);
+function setList(){
+  const sg=band.songs,it=lst(band.setlists).sort(byTitle);if(!it.length)return "<p class='mute'>Noch keine Setlist.</p>";
+  return it.map(s=>{const ids=cur(s.id),tot=ids.reduce((a,i)=>a+(+sg[i].min||0),0),av=lst(sg).filter(x=>!ids.includes(x.id)).sort(byTitle);
+    const c=(a,n,t)=>"<button type='button' data-a='"+a+"' data-s='"+s.id+"' data-i='"+n+"'"+(a==="mv"?" data-d='"+t+"'":"")+">"+(a==="rm"?"✕":t>0?"↓":"↑")+"</button>";
+    return "<div class='ev'><div class='evh'><b>"+esc(s.name)+"</b>"+delBtn("setlists/"+s.id)+"</div><ol>"+
+    ids.map((i,n)=>"<li>"+esc(sg[i].title)+(sg[i].min?" <span class='mute'>("+sg[i].min+" Min.)</span>":"")+(isAdmin()?"<span class='ctl'>"+c("mv",n,-1)+c("mv",n,1)+c("rm",n,0)+"</span>":"")+"</li>").join("")+"</ol>"+
+    (!isAdmin()?"":av.length?"<div class='row'><select id='add-"+s.id+"'>"+av.map(x=>"<option value='"+x.id+"'>"+esc(x.title)+"</option>").join("")+"</select><button data-a='addsong' data-s='"+s.id+"'>Dazu</button></div>":"<div class='mute'>Alle Songs sind drin. Neue legst du unter „Songs“ an.</div>")+
+    "<div class='mute' style='margin-top:6px'>"+ids.length+" Songs"+(tot?" · "+tot+" Min.":"")+"</div></div>"}).join("");
+}
+function bandList(){return ALLOWED.map(n=>"<div class='ev'><div class='evh'><b>"+esc(n)+(n===ADMIN?" <span class='tag'>Admin</span>":"")+"</b></div><div class='mute'>"+esc(ROLES[n]||"")+"</div></div>").join("")}
+function renderBand(){
+  for(const k of ["rehearsals","gigs","songs","setlists","chat","band"])$("s-"+k).classList.toggle("hide",tab!==k);
+  document.querySelectorAll("#p-band .f").forEach(x=>x.style.display=isAdmin()?"":"none");
+  if(tab==="slots")return;
+  $("l-rehearsals").innerHTML=evList("rehearsals");$("l-gigs").innerHTML=evList("gigs");$("l-songs").innerHTML=songList();$("l-setlists").innerHTML=setList();$("l-band").innerHTML=bandList();chatChans();
+}
+function showTab(t){
+  tab=t;document.body.classList.toggle("chatmode",t==="chat");$("tabs").innerHTML=TABS.map(x=>"<button type='button' data-t='"+x[0]+"' class='"+(x[0]===t?"sel":"")+"'>"+x[1]+"</button>").join("");
+  $("p-slots").classList.toggle("hide",t!=="slots");$("p-band").classList.toggle("hide",t==="slots");renderBand();if(t==="chat")chatPoll(true);
+}
+async function bandLoad(){
+  if(!BASE)return;
+  try{
+    const r=await fetch(BASE+"/band.json");if(!r.ok)throw 0;const o=(await r.json())||{},j=JSON.stringify(o);
+    if(j===lastBand)return;lastBand=j;
+    band={rehearsals:o.rehearsals||{},gigs:o.gigs||{},songs:o.songs||{},setlists:o.setlists||{},channels:o.channels||{}};renderBand();
+  }catch(e){if($("bm"))$("bm").textContent="Band-Daten konnten nicht geladen werden."}
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showTab(b.dataset.t)});
+$("p-band").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b||!b.dataset.a)return;const a=b.dataset.a,d=b.dataset,g=(k,x)=>$(k+"-"+x).value.trim();
+  if(a!=="rsvp"&&!isAdmin()){$("bm").textContent="Das darf nur der Admin ("+ADMIN+").";return}
+  try{
+    if(a==="del"){
+      if(!isAdmin()){$("bm").textContent="Löschen darf nur der Admin ("+ADMIN+").";return}
+      if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Sicher?";setTimeout(()=>{delete b.dataset.armed;b.textContent="✕"},3000);return}
+      await bapi("DELETE",d.p);
+    }else if(a==="rsvp"){await bapi("PATCH",d.p+"/rsvp",{[slug(me)]:d.v});
+    }else if(a==="addev"){
+      const k=d.k;if(!g(k,"date")||(k==="gigs"&&!g(k,"title"))){$("bm").textContent="Bitte Datum"+(k==="gigs"?" und Titel":"")+" angeben.";return}
+      await bapi("PUT",k+"/"+uid(),{title:g(k,"title")||"Probe",date:g(k,"date"),time:g(k,"time"),place:g(k,"place"),note:g(k,"note"),by:me});
+      ["title","date","time","place","note"].forEach(x=>$(k+"-"+x).value="");
+    }else if(a==="addsong2"){
+      if(!g("songs","title")){$("bm").textContent="Bitte einen Songtitel angeben.";return}
+      await bapi("PUT","songs/"+uid(),{title:g("songs","title"),artist:g("songs","artist"),min:+g("songs","min")||0,note:g("songs","note")});
+      ["title","artist","min","note"].forEach(x=>$("songs-"+x).value="");
+    }else if(a==="addset"){
+      if(!g("setlists","name")){$("bm").textContent="Bitte einen Namen angeben.";return}
+      await bapi("PUT","setlists/"+uid(),{name:g("setlists","name")});$("setlists-name").value="";
+    }else{
+      const arr=cur(d.s),i=+d.i;
+      if(a==="addsong"){arr.push($("add-"+d.s).value)}
+      else if(a==="rm"){arr.splice(i,1)}
+      else if(a==="mv"){const j=i+ +d.d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]}
+      await bapi("PUT","setlists/"+d.s+"/songs",arr.length?arr:null);
+    }
+  }catch(err){$("bm").textContent="Das hat nicht geklappt. Bitte erneut versuchen.";return}
+  $("bm").textContent="";lastBand="";bandLoad();
+});
+/* ---------- Chat ---------- */
+const CLOUD="taiyqo0e",PRESET="slotty";   // optional: Cloudinary (kostenlos) für Videos und große Dateien, siehe Anleitung
+const DEFCH=[{id:"allgemein",name:"allgemein"},{id:"proben",name:"proben"},{id:"gigs",name:"gigs"}];
+const CHATHTML="<section class='chatbox' id='s-chat'><aside class='chside'><h3>Kanäle</h3><div id='chans' class='chans'></div><div class='f'><div class='row'><input type='text' id='chname' placeholder='Neuer Kanal' maxlength='24'><button data-c='addch'>+</button></div></div></aside><div class='chmain'><div class='chhead' id='chh'></div><div id='msgs' class='msgs'></div><div class='mute' id='cm'></div><div class='comp'><button type='button' data-c='att' title='Bild, Video oder Datei'>📎</button><textarea id='ct' rows='1' placeholder='Nachricht …' maxlength='500'></textarea><button type='button' data-c='rec' id='rec' title='Sprachnachricht'>🎤</button><button type='button' data-c='send' class='send' title='Senden'>➤</button></div><input type='file' id='cf' class='hide'></div></section>";
+let chat={ch:"allgemein",msgs:{},last:{}},recd=null;
+const enc=encodeURIComponent,okUrl=u=>/^(https:\/\/|data:)/.test(u||"");
+const chans=()=>DEFCH.concat(lst(band.channels).map(c=>({id:c.id,name:c.name})));
+function chatChans(){
+  $("chans").innerHTML=chans().map(c=>"<button type='button' data-c='ch' data-id='"+esc(c.id)+"' class='chn"+(c.id===chat.ch?" sel":"")+"'># "+esc(c.name)+"</button>").join("");
+  const ac=chans().find(c=>c.id===chat.ch),n=ac?ac.name:chat.ch;
+  $("chh").textContent="# "+n;$("ct").placeholder="Nachricht an #"+n;
+}
+const AVC=n=>{let h=0;for(const c of String(n||"?"))h=(h*31+c.charCodeAt(0))%360;return "hsl("+h+" 42% 36%)"};
+const dayLbl=t=>{const d=new Date(t),n=new Date(),y=new Date();y.setDate(n.getDate()-1);const a=iso(d);return a===iso(n)?"Heute":a===iso(y)?"Gestern":d.toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"})};
+function chatRender(force){
+  const box=$("msgs"),near=box.scrollHeight-box.scrollTop-box.clientHeight<80,o=chat.msgs[chat.ch]||{};
+  let prev=null,out="";
+  for(const k of Object.keys(o).sort()){
+    const m=o[k],a=m.att,t=+m.t||0,d=new Date(t),hm=d.toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"}),day=iso(d);
+    let x="";
+    if(a&&okUrl(a.url)){const u=esc(a.url);x=a.kind==="image"?"<img src='"+u+"' alt=''>":a.kind==="video"?"<video controls preload='metadata' src='"+u+"'></video>":a.kind==="audio"?"<audio controls preload='none' src='"+u+"'></audio>":"<a href='"+u+"' target='_blank' rel='noopener'>📄 "+esc(a.name||"Datei")+"</a>"}
+    const body=(m.text?"<div class='tx'>"+esc(m.text)+"</div>":"")+x;
+    const del=isAdmin()?"<button class='x' data-c='delmsg' data-k='"+esc(k)+"' title='Löschen'>✕</button>":"";
+    const rl=typeof ROLES[m.by]==="string"?ROLES[m.by]:"";
+    const newDay=!prev||prev.day!==day,first=newDay||prev.by!==m.by||t-prev.t>300000;
+    if(newDay)out+="<div class='day'>"+esc(dayLbl(t))+"</div>";
+    out+=first
+      ?"<div class='m first'><div class='av' style='background:"+AVC(m.by)+"' title='"+esc(rl)+"'>"+esc(String(m.by||"?").charAt(0).toUpperCase())+"</div><div><div class='h'><b>"+esc(m.by||"")+"</b><span>"+hm+"</span></div>"+body+"</div>"+del+"</div>"
+      :"<div class='m'><div class='gt'>"+hm+"</div><div>"+body+"</div>"+del+"</div>";
+    prev={day,by:m.by,t};
+  }
+  box.innerHTML=out||"<div class='mute' style='padding:16px'>Noch keine Nachrichten in "+esc($("chh").textContent)+". Schreib die erste.</div>";
+  chat.stick=near||force;if(chat.stick)box.scrollTop=box.scrollHeight;chat.h=box.scrollHeight;
+}
+async function chatPoll(full){
+  if(!BASE||tab!=="chat")return;const ch=chat.ch,l=chat.last[ch];
+  try{
+    const q=l&&!full?"startAt="+enc('"'+l+'"'):"limitToLast=40";
+    const r=await fetch(BASE+"/chat/"+ch+".json?orderBy="+enc('"$key"')+"&"+q);if(!r.ok)throw 0;
+    const o=(await r.json())||{},ks=Object.keys(o).sort(),have=chat.msgs[ch]||{},fresh=ks.filter(k=>!(k in have));
+    if(ks.length){chat.msgs[ch]=Object.assign(have,o);chat.last[ch]=ks[ks.length-1]}
+    if(ch===chat.ch&&(fresh.length||full))chatRender(full);
+    if($("cm").textContent==="Chat konnte nicht geladen werden.")$("cm").textContent="";
+  }catch(e){$("cm").textContent="Chat konnte nicht geladen werden."}
+}
+const rdU=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+async function shrink(f){
+  const u=URL.createObjectURL(f),im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+  const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+  c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);return c.toDataURL("image/jpeg",.65);
+}
+async function upload(f){
+  const ty=f.type||"",kind=ty.startsWith("image/")?"image":ty.startsWith("video/")?"video":ty.startsWith("audio/")?"audio":"file";
+  if(CLOUD&&PRESET){
+    let up=f;
+    if(kind==="image"){try{up=await (await fetch(await shrink(f))).blob()}catch(e){up=f}}
+    const fd=new FormData();fd.append("file",up,f.name);fd.append("upload_preset",PRESET);
+    const r=await fetch("https://api.cloudinary.com/v1_1/"+CLOUD+"/auto/upload",{method:"POST",body:fd});
+    if(!r.ok){let m="";try{m=(await r.json()).error.message}catch(e){}throw new Error("Cloudinary antwortet mit "+r.status+(m?": "+m:""))}
+    const j=await r.json();if(!okUrl(j.secure_url))throw new Error("Cloudinary hat keine Adresse geliefert");
+    return {kind,url:j.secure_url,name:f.name};
+  }
+  if(kind==="image")return {kind,url:await shrink(f),name:f.name};
+  if(kind==="audio"&&f.size<600000)return {kind,url:await rdU(f),name:f.name};
+  throw new Error("big");
+}
+async function chatSend(att){
+  const t=$("ct").value.trim();if(!t&&!att)return;
+  const m={by:me,t:Date.now(),text:t};if(att)m.att=att;
+  const r=await fetch(BASE+"/chat/"+chat.ch+"/"+uid()+".json",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(m)});if(!r.ok)throw new Error("Datenbank antwortet mit "+r.status+(r.status===401||r.status===403?" (Regeln erlauben kein Schreiben in chat)":""));
+  $("cm").textContent="";$("ct").value="";$("ct").style.height="auto";await chatPoll();{const b=$("msgs");chat.stick=true;b.scrollTop=b.scrollHeight}
+}
+async function chatFile(f){
+  $("cm").textContent="Sende …";
+  try{await chatSend(await upload(f));$("cm").textContent=""}
+  catch(e){$("cm").textContent=e.message==="big"?"Videos und große Dateien gehen nur mit Cloudinary (siehe Anleitung). Bilder und kurze Audios klappen so.":"Senden hat nicht geklappt: "+((e&&e.message)||"keine Verbindung")+"."}
+}
+async function chatRec(){
+  const b=$("rec");
+  if(recd){recd.stop();return}
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true}),mr=new MediaRecorder(s),ch=[];recd=mr;
+    mr.ondataavailable=e=>ch.push(e.data);
+    mr.onstop=()=>{s.getTracks().forEach(t=>t.stop());recd=null;b.classList.remove("recing");b.textContent="🎤";clearTimeout(tm);if(ch.length)chatFile(new File(ch,"Sprachnachricht",{type:mr.mimeType||"audio/webm"}))};
+    const tm=setTimeout(()=>{if(recd)recd.stop()},90000);
+    mr.start();b.classList.add("recing");b.textContent="⏹";$("cm").textContent="Aufnahme läuft … tippe zum Senden auf ⏹ (max. 90 Sek.)";
+  }catch(e){recd=null;$("cm").textContent="Aufnahme nicht möglich. Hänge stattdessen eine Audiodatei mit 📎 an."}
+}
+$("p-band").addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b||!b.dataset.c)return;const c=b.dataset.c;
+  try{
+    if(c==="ch"){chat.ch=b.dataset.id;chatChans();chatRender(true);chatPoll(true)}
+    else if(c==="send"){await chatSend()}
+    else if(c==="att"){$("cf").click()}
+    else if(c==="rec"){chatRec()}
+    else if(c==="addch"){
+      if(!isAdmin()){$("cm").textContent="Kanäle legt nur der Admin an.";return}
+      const n=$("chname").value.trim().toLowerCase().replace(/[^a-z0-9äöüß-]+/g,"-").replace(/^-+|-+$/g,"");if(!n)return;
+      await bapi("PUT","channels/"+uid(),{name:n});$("chname").value="";lastBand="";bandLoad();
+    }else if(c==="delmsg"){
+      if(!isAdmin())return;
+      if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Sicher?";setTimeout(()=>{delete b.dataset.armed;b.textContent="✕"},3000);return}
+      const r=await fetch(BASE+"/chat/"+chat.ch+"/"+b.dataset.k+".json",{method:"DELETE"});if(!r.ok)throw 0;
+      delete (chat.msgs[chat.ch]||{})[b.dataset.k];chatRender();
+    }
+  }catch(err){$("cm").textContent="Das hat nicht geklappt: "+((err&&err.message)||"keine Verbindung zur Datenbank")+"."}
+});
+$("p-band").addEventListener("change",e=>{if(e.target.id==="cf"&&e.target.files[0]){chatFile(e.target.files[0]);e.target.value=""}});
+$("p-band").addEventListener("keydown",e=>{if(e.target.id==="ct"&&e.key==="Enter"&&!e.shiftKey&&!matchMedia("(hover:none)").matches){e.preventDefault();chatSend().catch(err=>{$("cm").textContent="Senden hat nicht geklappt: "+((err&&err.message)||"keine Verbindung zur Datenbank")+"."})}});
+$("p-band").addEventListener("input",e=>{if(e.target.id==="ct"){const t=e.target,b=$("msgs"),nb=b.scrollHeight-b.scrollTop-b.clientHeight<80;t.style.height="auto";t.style.height=Math.min(t.scrollHeight,140)+"px";if(nb)b.scrollTop=b.scrollHeight}});
+buildBand();
+$("msgs").addEventListener("scroll",()=>{const b=$("msgs");if(b.scrollHeight!==chat.h){chat.h=b.scrollHeight;return}chat.stick=b.scrollHeight-b.scrollTop-b.clientHeight<80});
+$("msgs").addEventListener("load",()=>{const b=$("msgs");if(chat.stick)b.scrollTop=b.scrollHeight;chat.h=b.scrollHeight},true);
+
+/* ---------- Daten ---------- */
+async function load(){
+  if(!BASE)return;
+  try{
+    const r=await fetch(BASE+"/people.json");if(!r.ok)throw 0;
+    const o=(await r.json())||{};
+    people=Object.entries(o).filter(([,v])=>v&&v.name).map(([id,v])=>({id,name:v.name,slots:toArr(v.slots),updated:v.updated||0})).sort((a,b)=>a.updated-b.updated);
+    loaded=true;render();
+  }catch(e){if(!loaded&&$("best"))$("best").textContent="Daten konnten nicht geladen werden."}
+}
+if(!BASE){$("err").textContent="Die Datenbank ist noch nicht eingerichtet (siehe Anleitung).";}
+else{load();setInterval(()=>{if(document.hidden||!me)return;if(isAdmin())load();bandLoad();if(tab==="chat")chatPoll()},5000)}
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden)return;
+  if(iso(new Date())!==TODAY){location.reload();return}   // neuer Tag: Seite neu aufbauen
+  if(isAdmin()&&me)load();
+});
+</script>
+</body>
+</html>
